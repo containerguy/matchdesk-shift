@@ -122,13 +122,14 @@ type Drag = { pointerId: number; startedOn: ShiftMove | null; moved: boolean };
  * nächsten Einschubstelle ein. Maus: bewegen und klicken. Touch: Stein mit dem Finger an den Rand ziehen,
  * loslassen zeigt die Vorschau; erneut antippen oder „… schieben“ schiebt. Tastatur: Tab und Enter.
  */
-export function Board({ game }: { game: TableController }) {
+export function Board({ game, hint }: { game: TableController; hint?: ReactNode }) {
   const snap = useSyncExternalStore(game.subscribe, game.getSnapshot);
   const pointer = useRef<string>("mouse");
   const drag = useRef<Drag | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const carrierRef = useRef<HTMLDivElement>(null);
+  const placed = useRef(false);
   const [layout, setLayout] = useState(0);
   const { board, state, hover, slide, clearing, canAct, flash } = snap;
   const hoverCells = hover ? new Set(lineCells(hover)) : null;
@@ -156,8 +157,24 @@ export function Board({ game }: { game: TableController }) {
     const r = slot.getBoundingClientRect();
     const size = grid.getBoundingClientRect().width / SIZE;
     carrier.style.width = `${size}px`;
-    carrier.style.transform = `translate(${r.left + r.width / 2 - b.left - size / 2}px, ${r.top + r.height / 2 - b.top - size / 2}px)`;
+    // Taucht der Stein neu auf, springt er ohne Gleiten an seinen Platz (kein Flug quer über das Brett)
+    const appearing = !placed.current;
+    if (appearing) carrier.style.transition = "none";
+    // Bezug ist die Innenkante des Rahmens (absolute Lage), daher die Rahmenbreite abziehen
+    const x = r.left + r.width / 2 - b.left - el.clientLeft - size / 2;
+    const y = r.top + r.height / 2 - b.top - el.clientTop - size / 2;
+    carrier.style.transform = `translate(${x}px, ${y}px)`;
+    if (appearing) {
+      void carrier.offsetWidth;
+      carrier.style.transition = "";
+      placed.current = true;
+    }
   }, [hover, layout]);
+
+  // Ist kein Stein angepeilt, gilt der nächste wieder als neu auftauchend.
+  useEffect(() => {
+    if (!hover) placed.current = false;
+  }, [hover]);
 
   const aim = (x: number, y: number) => {
     const grid = gridRef.current;
@@ -292,11 +309,18 @@ export function Board({ game }: { game: TableController }) {
           <Tile kind={state.after} size="sm" />
         </div>
       </div>
-      {hover && canAct && !hoverBlocked && pointer.current !== "mouse" && (
-        <button type="button" className="primary confirm" onClick={() => game.choose(hover)}>
-          {moveText(hover)} schieben
-        </button>
-      )}
+      {/* Fester Platz: Hinweis oder (am Touch-Gerät) der Bestätigen-Knopf, damit beim Antippen nichts verrutscht */}
+      <div className="confirm-slot">
+        {hover && canAct && !hoverBlocked && pointer.current !== "mouse" ? (
+          <button type="button" className="primary confirm" onClick={() => game.choose(hover)}>
+            {moveText(hover)} schieben
+          </button>
+        ) : (
+          <p className="hint" aria-live="polite">
+            {hint}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
