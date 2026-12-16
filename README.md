@@ -37,7 +37,7 @@ npm run test:e2e   # End-to-End-Tests im Browser (Playwright)
 
 ## End-to-End-Tests
 
-Die Tests unter `e2e/` bauen den Client, starten den echten Spielserver und spielen im Browser: eine Online-Partie zwischen Desktop und Smartphone (Einladungslink, Vorschau beim Gegner, Züge per Maus und Touch, Sperre fürs Zurückschieben, Chat, Aufgabe), eine Online-Partie bis zum Ende mit Revanche, eine Partie gegen den Computer bis zum Ende, eine am Smartphone mit Wechsel zu zweit an einem Gerät und die eingebettete Partie gegen den Computer. Sie laufen in der CI als eigener Check `e2e` und sind Pflicht: ohne grüne E2E-Tests wird nicht gemergt.
+Die Tests unter `e2e/` bauen den Client, starten den echten Spielserver und spielen im Browser: eine Online-Partie zwischen Desktop und Smartphone (Einladungslink, Vorschau beim Gegner, Züge per Maus und Touch, Sperre fürs Zurückschieben, Chat, Aufgabe), eine Online-Partie bis zum Ende mit Revanche, eine Partie gegen den Computer bis zum Ende, eine am Smartphone mit Wechsel zu zweit an einem Gerät und die eingebettete Partie gegen den Computer. Dazu kommen Tests in der Größe eines iPhone 13 mini, eingebettet in Matchdesk mit und ohne Safari-Leisten: Alles passt ohne Scrollen, die Steine sind groß genug, beim Antippen und Schieben verrutscht nichts, und eine Partie wird per Finger zu Ende gespielt. Sie laufen in der CI als eigener Check `e2e` und sind Pflicht: ohne grüne E2E-Tests wird nicht gemergt.
 
 Einmalig vor dem ersten lokalen Lauf: `npx playwright install chromium`.
 
@@ -46,6 +46,12 @@ Einmalig vor dem ersten lokalen Lauf: `npx playwright install chromium`.
 - Maus: Der nächste Stein hängt am Zeiger und rastet an der nächsten Einschubstelle am Rand ein (die Reihe wird markiert, der Gegner sieht die Vorschau). Klick schiebt.
 - Touch: Stein mit dem Finger an den Rand ziehen; Loslassen zeigt nur die Vorschau. Dieselbe Stelle noch einmal antippen oder „… schieben“ schiebt.
 - Tastatur: Tab auf eine Einschubstelle, Enter schiebt.
+
+### Darstellung am Handy
+
+Die Brettgröße richtet sich nach der Breite und der kleinsten Fensterhöhe (`svh`), nicht nach der aktuellen. So bleibt das Brett gleich groß, wenn Safari seine Leisten ein- oder ausblendet. Der Platz für „… schieben“ ist fest reserviert, der Spielverlauf startet am Handy eingeklappt, die Schriften liegen beim Spiel selbst.
+
+Zum Messen auf einem echten Gerät `?fps=1` an die Adresse hängen (in Matchdesk an die Adresse der Matchdesk-Seite): unten links erscheinen Bilder pro Sekunde, die Zahl der Ruckler (Bilder über 50 ms) der letzten 10 Sekunden und das längste Bild.
 
 ## Betreiben
 

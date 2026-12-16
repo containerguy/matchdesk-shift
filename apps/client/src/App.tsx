@@ -9,6 +9,10 @@ import { OnlineTable } from "./online";
 import { BOT_LEVELS, SoloGame } from "./solo";
 import { Board } from "./Board";
 
+/** Gerät mit Finger statt Maus (Handy, Tablet). */
+const COARSE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+/** Schmaler Bildschirm: Spielverlauf startet eingeklappt. */
+const COMPACT = typeof matchMedia === "function" && matchMedia("(max-width: 640px)").matches;
 /** Einbett-Modus (z. B. in Matchdesk): `?embed=1`, meist mit Platz-Link `?seat=…`. */
 const params = new URL(location.href).searchParams;
 const EMBED = params.get("embed") === "1";
@@ -419,15 +423,18 @@ function InviteBox({ link, code }: { link: string; code: string }) {
 function GameLog({ game }: { game: TableController }) {
   const snap = useSyncExternalStore(game.subscribe, game.getSnapshot);
   if (snap.log.length === 0) return null;
+  // Am Handy eingeklappt, damit die Seite beim Spielen nicht wächst
   return (
-    <section className="card">
-      <h2>Spielverlauf</h2>
+    <details className="card log-card" open={!COMPACT}>
+      <summary>
+        <h2>Spielverlauf</h2>
+      </summary>
       <ol className="log" aria-live="polite">
         {snap.log.slice(-12).map((line, i) => (
           <li key={i}>{line}</li>
         ))}
       </ol>
-    </section>
+    </details>
   );
 }
 
@@ -515,7 +522,9 @@ function PlayArea({ game, seats, score, mySeat }: { game: TableController; seats
       : snap.phase === "animating"
         ? ""
         : myTurn
-          ? "Du bist dran: Stein an den Rand führen und klicken. Am Handy an den Rand ziehen, dann bestätigen."
+          ? COARSE
+            ? "Du bist dran: Stein an den Rand ziehen, dann bestätigen."
+            : "Du bist dran: Stein an den Rand führen und klicken. Am Handy an den Rand ziehen, dann bestätigen."
           : mySeat !== null
             ? `${snap.names[state.turn]} ist am Zug.`
             : "";
@@ -535,7 +544,7 @@ function PlayArea({ game, seats, score, mySeat }: { game: TableController; seats
         <PlayerCard snap={snap} seat={1} info={seats[1]} me={mySeat === 1} />
       </div>
       <div className="board-stage">
-        <Board game={game} />
+        <Board game={game} hint={hint} />
         {state.winner !== null && snap.phase === "over" && (
           <Celebration
             key={state.moves}
@@ -544,9 +553,6 @@ function PlayArea({ game, seats, score, mySeat }: { game: TableController; seats
           />
         )}
       </div>
-      <p className="hint" aria-live="polite">
-        {hint}
-      </p>
     </>
   );
 }

@@ -50,6 +50,9 @@ test("Online-Partie zwischen Desktop und Smartphone: Einladung, Vorschau, Züge,
   await pushOnce(mia.page, { pick: "top-0", touch: true });
   await settled(rene.page, 1);
   expect(await boardKinds(mia.page)).toBe(await boardKinds(rene.page));
+  // Am Handy ist der Spielverlauf eingeklappt und öffnet sich per Antippen
+  await expect(gameLog(mia.page).first()).toBeHidden();
+  await mia.page.locator(".log-card summary").tap();
   expect(await gameLog(mia.page).allInnerTexts()).toEqual(await gameLog(rene.page).allInnerTexts());
   await expect(gameLog(rene.page).filter({ hasText: "Mia: Spalte A von oben" })).toHaveCount(1);
 
